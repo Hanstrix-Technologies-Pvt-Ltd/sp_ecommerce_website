@@ -1,4 +1,4 @@
-// app/(site)/(pages)/portfolios/components/ProductBody.tsx
+// app/[locale]/(products)/portfolios/components/ProductBody.tsx
 "use client";
 
 import Image from "next/image";

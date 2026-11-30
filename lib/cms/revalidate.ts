@@ -1,18 +1,14 @@
-import { revalidatePath, revalidateTag } from "next/cache";
-import { CMS_CACHE_TAG } from "./public";
+import { revalidatePath } from "next/cache";
 
 /**
  * Refresh every public page after a CMS change.
  *
- * CMS content appears on several pages (home, gallery, clients, about, services) in both
- * locales (/en/..., /de/...). Revalidating individual paths missed some of them, so clear
- * the whole site from the root layout instead; the site is small, so this is cheap.
- *
- * The public pages also read the CMS through a data cache (see lib/cms/public.ts). Expire
- * that immediately ({ expire: 0 }), not stale-while-revalidate, so the very next page view
- * after an admin save already shows the change.
+ * The public pages are built once and served from the cache. CMS content appears on several of
+ * them (home, gallery, clients, about, services) in both languages (/en/..., /de/...), so this
+ * marks every page under the website layout (app/[locale]/layout.tsx) as out of date. The next
+ * visit to each page rebuilds it with fresh database rows, so the change shows straight away.
+ * The site is small, so rebuilding it all is cheap.
  */
 export function revalidatePublicSite() {
-  revalidateTag(CMS_CACHE_TAG, { expire: 0 });
-  revalidatePath("/", "layout");
+  revalidatePath("/[locale]", "layout");
 }

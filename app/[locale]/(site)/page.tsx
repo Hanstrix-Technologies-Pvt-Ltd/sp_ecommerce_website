@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 import Hero from "./components/Hero";
 import FootprintCarousel from "./components/FootprintCarousel";
 import ParkingModelsCarousel, { type ModelItem } from "./components/ParkingModelsCarousel";
-import { getRequestLocale } from "@/lib/i18n/locale";
+import { getPageLocale, type LocaleParams } from "@/lib/i18n/locale";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
 import { SITE_URL } from "@/lib/i18n/config";
 import { getFooterContent } from "@/lib/i18n/content";
 import { getPageCopy } from "@/lib/i18n/pageCopy";
 import { getPublicProjects } from "@/lib/cms/public";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await getPageLocale(params);
   // German home page gets the German title/description (it used to show the English ones).
   const meta = locale === "de" ? (await getFooterContent(locale)).content.meta : null;
   return buildLocalizedMetadata(locale, {
@@ -31,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function Home() {
-  const locale = await getRequestLocale();
+export default async function Home({ params }: LocaleParams) {
+  const locale = await getPageLocale(params);
   const [footerModule, copy, projects] = await Promise.all([
     getFooterContent(locale),
     getPageCopy(locale),

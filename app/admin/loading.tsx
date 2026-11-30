@@ -1,4 +1,4 @@
-// app/loading.tsx
+// app/admin/loading.tsx
 "use client";
 
 import BrandLoader from "@/components/common/BrandLoader";

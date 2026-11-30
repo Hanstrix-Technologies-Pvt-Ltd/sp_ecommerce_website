@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import PageHeader from "@/app/[locale]/(site)/components/PageHeader";
-import { getRequestLocale } from "@/lib/i18n/locale";
+import { getPageLocale, type LocaleParams } from "@/lib/i18n/locale";
 import { translatePath } from "@/lib/i18n/slugMap";
 import { SITE_URL } from "@/lib/i18n/config";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
@@ -17,8 +17,8 @@ async function loadProductsContent(locale: string) {
 
 type Item = { id: number | string; image: string; title: string; link: string };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await getPageLocale(params);
   const copy = await getPageCopy(locale);
   const meta = copy.products.metadata;
   return buildLocalizedMetadata(locale, {
@@ -30,8 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function ProductsPage() {
-  const locale = await getRequestLocale();
+export default async function ProductsPage({ params }: LocaleParams) {
+  const locale = await getPageLocale(params);
   const [copy, productsContent] = await Promise.all([getPageCopy(locale), loadProductsContent(locale)]);
   const items = (productsContent?.models?.items || []) as Item[];
 

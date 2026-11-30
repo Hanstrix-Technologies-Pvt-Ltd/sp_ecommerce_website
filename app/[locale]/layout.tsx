@@ -1,8 +1,10 @@
 /* eslint-disable @next/next/google-font-preconnect */
-// app/layout.tsx
+// app/[locale]/layout.tsx: the website's root layout (the admin has its own, app/admin/layout.tsx).
+// The language comes from the URL, never from request headers or cookies, so every public page
+// is built once and served from the cache (see getPageLocale in lib/i18n/locale.ts).
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import "./globals.css";
+import "../globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FixedButtons from "@/components/common/FixedButtons";
@@ -11,27 +13,22 @@ import ScrollRestore from "@/components/common/ScrollRestore";
 import NavigationProgress from "@/components/common/NavigationProgress";
 import AnalyticsConsent from "@/components/common/AnalyticsConsent";
 import { NetworkClassProvider } from "@/components/common/NetworkClassProvider";
-import { Poppins } from "next/font/google";
+import { poppins } from "@/lib/fonts";
 import { viewport as seoViewport } from "@/lib/seo";
 import { getNetworkDetectionScript } from "@/lib/network-aware";
-import { headers } from "next/headers";
-import { getRequestLocale, getHreflangAlternates, getCanonical } from "@/lib/i18n/locale";
-import { LOCALE_META, SITE_URL, type Locale } from "@/lib/i18n/config";
+import { getPageLocale, getHreflangAlternates, getCanonical, type LocaleParams } from "@/lib/i18n/locale";
+import { LOCALE_META, SITE_URL, SUPPORTED_LOCALES } from "@/lib/i18n/config";
 import { getFooterContent, getNavContent } from "@/lib/i18n/content";
 import type { NavLink } from "@/data/locale/en/NavContent";
 
-/**
- * Font optimization with font-display: swap for better performance
- * Poppins subset to latin only to reduce file size
- */
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap", // Show fallback while font loads
-  variable: "--font-sans",
-  preload: true,
-  fallback: ["system-ui", "-apple-system", "sans-serif"],
-});
+// Build both languages ahead of time (proxy.ts sends URLs without a language to /en).
+export function generateStaticParams() {
+  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
+}
+
+// Safety-net refresh once a day. Admin saves refresh the pages straight away
+// (lib/cms/revalidate.ts); every rebuild counts against the Vercel plan's CPU allowance.
+export const revalidate = 86400;
 
 /**
  * Viewport optimization for Core Web Vitals
@@ -43,8 +40,8 @@ export const viewport: Viewport = seoViewport;
  * Root metadata with comprehensive SEO optimization
  * Includes Open Graph, Twitter Cards, and search engine directives
  */
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await getPageLocale(params);
   const footerModule = await getFooterContent(locale);
   const meta = footerModule.content.meta;
 
@@ -133,27 +130,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({ children, params }: LocaleParams & { children: ReactNode }) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
-  const headerStore = await headers();
-  const pathname = headerStore.get("x-pathname") || "";
-  const isAdmin = pathname.startsWith("/admin");
-
-  const locale: Locale = await getRequestLocale();
+  const locale = await getPageLocale(params);
   const [navModule, footerModule] = await Promise.all([
     getNavContent(locale),
     getFooterContent(locale),
   ]);
   const navItems = navModule.NAV as NavLink[];
   const footerContent = footerModule.content;
-
-  if (isAdmin) {
-    return (
-      <html lang="en" className={poppins.variable}>
-        <body className="bg-[#f4f6f9] text-neutral-900 font-sans antialiased">{children}</body>
-      </html>
-    );
-  }
 
   return (
     <html lang={locale} className={poppins.variable}>

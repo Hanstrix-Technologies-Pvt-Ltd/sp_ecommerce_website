@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import PageHeader from "@/app/[locale]/(site)/components/PageHeader";
 import GalleryCarousel from "./components/GalleryCarousel";
 import ConceptCarousel from "./components/ConceptCarousel";
-import { getRequestLocale } from "@/lib/i18n/locale";
+import { getPageLocale, type LocaleParams } from "@/lib/i18n/locale";
 import { getPageCopy } from "@/lib/i18n/pageCopy";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
 import { getPublicGallery } from "@/lib/cms/public";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await getPageLocale(params);
   const copy = await getPageCopy(locale);
   const meta = copy.gallery.metadata;
   return buildLocalizedMetadata(locale, {
@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function GalleryPage() {
-  const locale = await getRequestLocale();
+export default async function GalleryPage({ params }: LocaleParams) {
+  const locale = await getPageLocale(params);
   const [copy, galleryContent] = await Promise.all([getPageCopy(locale), getPublicGallery(locale)]);
 
   return (
