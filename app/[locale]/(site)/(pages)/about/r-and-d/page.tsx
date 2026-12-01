@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import PageHeader from "@/app/[locale]/(site)/components/PageHeader";
 import Hero from "./components/Hero";
 import Tabs from "./components/Tabs";
-import { getRequestLocale } from "@/lib/i18n/locale";
+import { getPageLocale, type LocaleParams } from "@/lib/i18n/locale";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
 import { getPageCopy } from "@/lib/i18n/pageCopy";
 import type { RAndDContent } from "@/data/locale/en/R&DContent";
@@ -15,8 +15,8 @@ async function loadRandDContent(locale: string): Promise<RAndDContent> {
   return import("@/data/locale/en/R&DContent").then((m) => m.rANDd);
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await getPageLocale(params);
   const copy = await getPageCopy(locale);
   const meta = copy.aboutRandD.metadata;
   return buildLocalizedMetadata(locale, {
@@ -28,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function RAndDPage() {
-  const locale = await getRequestLocale();
+export default async function RAndDPage({ params }: LocaleParams) {
+  const locale = await getPageLocale(params);
   const [copy, content] = await Promise.all([getPageCopy(locale), loadRandDContent(locale)]);
 
   return (

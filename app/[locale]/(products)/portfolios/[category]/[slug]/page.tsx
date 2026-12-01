@@ -1,4 +1,6 @@
-// app/(site)/(pages)/portfolios/[category]/[slug]/page.tsx
+// app/[locale]/(products)/portfolios/[category]/[slug]/page.tsx
+// Product pages sit in their own route group, outside the (site) loading screen: a loading
+// screen starts the response early, so notFound() could no longer send a real 404 status.
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ProductBody from "../../components/ProductBody";
@@ -58,10 +60,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-// Only the product URLs listed below exist. Anything else (wrong category, typo, made-up slug)
-// gets a real 404 status. Without this the page showed "not found" text but answered 200,
-// which search engines treat as a "soft 404" and may index.
-export const dynamicParams = false;
+// The product URLs below are built ahead of time. Anything else (wrong category, typo, made-up
+// slug) gets a real 404 from notFound() in the page. (`dynamicParams = false` used to do this,
+// but with cached pages it made real product pages answer 404 after an admin save.)
 
 export function generateStaticParams() {
   const locales: Locale[] = ["en", "de"];

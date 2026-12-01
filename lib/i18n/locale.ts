@@ -1,35 +1,22 @@
-import { cookies, headers } from "next/headers";
-import { DEFAULT_LOCALE, type Locale, LOCALE_META, SITE_URL, isLocale } from "./config";
+import { notFound } from "next/navigation";
+import { type Locale, LOCALE_META, SITE_URL, isLocale } from "./config";
 import { stripLocaleFromPath, translatePath } from "./slugMap";
 
-export async function getRequestLocale(): Promise<Locale> {
-  // 1) Prefer explicit header/path locale (set by proxy)
-  try {
-    const hdrs = await headers();
-    const headerLocale = hdrs.get("x-locale");
-    if (isLocale(headerLocale)) return headerLocale;
+/** Props of every page and layout under app/[locale]. */
+export type LocaleParams = { params: Promise<{ locale: string }> };
 
-    const nextUrl = hdrs.get("next-url") || hdrs.get("x-pathname") || hdrs.get("referer");
-    if (nextUrl) {
-      const { locale } = stripLocaleFromPath(new URL(nextUrl, "http://localhost").pathname);
-      if (isLocale(locale)) return locale;
-    }
-  } catch {
-    // headers() can throw in edge cases (non-requested contexts); fall back silently
-  }
-
-  // 2) Fallback to cookie
-  try {
-    const cookieStore = await cookies();
-    const cookieLocale = cookieStore.get("NEXT_LOCALE")?.value;
-    if (isLocale(cookieLocale)) {
-      return cookieLocale;
-    }
-  } catch {
-    // cookies() may throw in non-request contexts; ignore
-  }
-
-  return DEFAULT_LOCALE;
+/**
+ * The page language, read from the URL (/en/..., /de/...; proxy.ts adds /en when it is missing).
+ *
+ * Read from the URL rather than request headers or cookies on purpose: those make Next render
+ * the page on every visit, which used up the Vercel free plan's CPU allowance. With the locale
+ * coming from the URL, every public page is built once and served from the cache until an admin
+ * save refreshes it (lib/cms/revalidate.ts).
+ */
+export async function getPageLocale(params: LocaleParams["params"]): Promise<Locale> {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return locale;
 }
 
 export function getHreflangAlternates(pathname: string) {

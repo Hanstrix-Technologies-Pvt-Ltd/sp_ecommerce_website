@@ -11,7 +11,13 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
 
   images: {
-    formats: ["image/avif", "image/webp"],
+    // WebP only: offering AVIF as well made a second copy of every image size, doubling the
+    // Vercel image optimizations (5,000/month on the free plan). WebP is supported by every
+    // current browser and most source images are already WebP.
+    formats: ["image/webp"],
+    // Keep optimized images for 31 days (Next's default is 4 hours). CMS uploads get a new file name
+    // on every upload, so a long cache never shows an outdated picture; it just saves re-optimizing.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       // e.g. https://br-xxxx.storage.c-2.ap-southeast-1.aws.neon.tech/assets/cms/...
       { protocol: "https", hostname: "**.aws.neon.tech", pathname: `/${storageBucket}/**` },

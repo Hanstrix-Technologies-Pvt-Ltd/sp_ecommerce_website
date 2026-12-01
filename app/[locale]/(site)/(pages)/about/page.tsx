@@ -6,7 +6,7 @@ import AboutTabs from "./components/AboutTabs";
 import Philosophy from "./components/Philosophy";
 import WhyStelz from "./components/WhyStelz";
 import PartnersCarousel from "./components/PartnersCarousel";
-import { getRequestLocale } from "@/lib/i18n/locale";
+import { getPageLocale, type LocaleParams } from "@/lib/i18n/locale";
 import { getPageCopy } from "@/lib/i18n/pageCopy";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
 import { getPublicClients } from "@/lib/cms/public";
@@ -19,8 +19,8 @@ async function loadAboutContent(locale: string): Promise<AboutContentFile> {
   return import("@/data/locale/en/AboutContent").then((m) => m.ABOUT_CONTENT);
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await getPageLocale(params);
   const copy = await getPageCopy(locale);
   const meta = copy.about.metadata;
   return buildLocalizedMetadata(locale, {
@@ -32,8 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function AboutUs() {
-  const locale = await getRequestLocale();
+export default async function AboutUs({ params }: LocaleParams) {
+  const locale = await getPageLocale(params);
   const [copy, aboutContent, clients] = await Promise.all([
     getPageCopy(locale),
     loadAboutContent(locale),

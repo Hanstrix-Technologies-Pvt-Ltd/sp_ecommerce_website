@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import PageHeader from "@/app/[locale]/(site)/components/PageHeader";
 import { Space_Grotesk } from "next/font/google";
-import { getRequestLocale } from "@/lib/i18n/locale";
+import { getPageLocale, type LocaleParams } from "@/lib/i18n/locale";
 import { buildLocalizedMetadata } from "@/lib/i18n/metadata";
 import { getPageCopy } from "@/lib/i18n/pageCopy";
 import type { blog as BlogContent } from "@/data/locale/en/BlogContent";
@@ -14,8 +14,8 @@ async function loadBlogContent(locale: string): Promise<typeof BlogContent> {
   return import("@/data/locale/en/BlogContent").then((m) => m.blog);
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await getPageLocale(params);
   const copy = await getPageCopy(locale);
   const meta = copy.aboutBlog.metadata;
   return buildLocalizedMetadata(locale, {
@@ -67,8 +67,8 @@ function italicizeWords(text: string, words: string[]) {
   );
 }
 
-export default async function BlogPage() {
-  const locale = await getRequestLocale();
+export default async function BlogPage({ params }: LocaleParams) {
+  const locale = await getPageLocale(params);
   const [copy, blog] = await Promise.all([getPageCopy(locale), loadBlogContent(locale)]);
 
   return (
