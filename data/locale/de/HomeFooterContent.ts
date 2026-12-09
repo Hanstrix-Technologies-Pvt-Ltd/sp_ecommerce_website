@@ -25,7 +25,7 @@ export const content = {
     "/assets/home/hero/3.webp",
     "/assets/home/hero/4.webp",
     "/assets/home/hero/5.webp",
-    "/assets/home/hero/6-stelz-stacker.webp"
+    "/assets/home/hero/6.webp"
   ],
     highlights: [
       "ENTWORFEN FÜR INDOOR- UND OUTDOOR-AUTOPARKANWENDUNGEN",
