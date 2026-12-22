@@ -59,7 +59,7 @@ export const CONTACT_CONTENT: ContactPageContent = {
           id: 4,
           name: "Premnath",
           role: "Assistant Manager (TN & KL)",
-          phone: "+91 88837 07029",
+          phone: "+91 97311 15065",
           email: "prem@stelzparking.com",
         },
       ],
